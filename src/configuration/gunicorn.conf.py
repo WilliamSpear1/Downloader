@@ -6,5 +6,5 @@ max_requests = 1000
 max_requests_jitter = 50
 loglevel = "info"
 capture_output = True
-errorlog = "/dev/stdout"
+errorlog = ""
 accesslog = "-"
