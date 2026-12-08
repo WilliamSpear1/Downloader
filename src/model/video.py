@@ -2,9 +2,7 @@ import logging
 import re
 from typing import Any
 
-from ..configuration.logger_config import setup_logging
-
-logger = setup_logging(__name__)
+logger = logging.getLogger(__name__)
 
 """
 Represents a video with a title, link, and download path. 

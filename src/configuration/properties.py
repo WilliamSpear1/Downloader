@@ -1,8 +1,6 @@
 import logging
 
-from .logger_config import setup_logging
-
-logger = setup_logging(__name__)
+logger = logging.getLogger(__name__)
 
 """
 Holds runtime configuration loaded from environment variables, including website names and service URLs.

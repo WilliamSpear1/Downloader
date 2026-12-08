@@ -1,13 +1,12 @@
 import json
+import logging
 from typing import Any
 
-from yt_dlp.utils import DownloadError
 from yt_dlp import YoutubeDL
 
-from ..configuration.logger_config import setup_logging
 from ..model.video import Video
 
-logger = setup_logging(__name__)
+logger = logging.getLogger(__name__)
 
 """
 Downloads videos using yt-dlp, with support for duration filtering and configurable options.

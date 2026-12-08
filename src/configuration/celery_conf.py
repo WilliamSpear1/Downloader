@@ -23,3 +23,5 @@ class Config:
     worker_max_tasks_per_child = 1  # fresh process per task, frees leaked memory
     worker_max_memory_per_child = 1_500_000  # KiB, recycle if a process bloats
     worker_cancel_long_running_tasks_on_connection_loss = True
+    worker_hijack_root_logger = False
+    worker_redirect_stdouts = False

@@ -1,15 +1,15 @@
+import logging
+
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.wait import WebDriverWait
 
 from .directory_service import DirectoryService
-from .downloader_service import DownloaderService
 from ..model.chrome_driver import ChromeDriver
 from ..task.download_task import download_task
 
-from selenium.common import NoSuchElementException, TimeoutException
+from selenium.common import TimeoutException
 from selenium.webdriver.common.by import By
 from .scraper_service import ScarperService
-from ..configuration.logger_config import setup_logging
 
 """Celery task that orchestrates the full download pipeline: browser launch, scraping, and downloading.
 
@@ -22,7 +22,7 @@ Args:
     number_of_pages: The number of pages to scrape sequentially.
     parent_directory: The top-level folder name for organizing downloads.
 """
-logger = setup_logging(__name__)
+logger = logging.getLogger(__name__)
 class NavService:
     @staticmethod
     def run_browser(url: str, number_of_pages: int, parent_directory: str = "") -> None:

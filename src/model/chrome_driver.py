@@ -1,4 +1,5 @@
 import logging
+import sys
 
 from selenium.common import WebDriverException
 from urllib3.exceptions import HTTPError as Urllib3HttpError
@@ -7,9 +8,7 @@ from selenium.webdriver.chrome.options import Options
 from selenium import webdriver
 from selenium.webdriver.chrome.webdriver import WebDriver
 
-from ..configuration.logger_config import setup_logging
-
-logger = setup_logging(__name__)
+logger = logging.getLogger(__name__)
 
 """
 Manages a headless Chrome browser instance via Selenium for web scraping.
@@ -36,7 +35,7 @@ class ChromeDriver:
         options.add_argument('--disable-software-rasterizer')  # Disable software rasterizer to prevent GPU-related issues in headless mode
         options.add_argument('--mute-audio')  # Mute audio to prevent potential issues with audio processing in headless mode
 
-        service = Service(log_path="/app/logs/chromedriver.log", service_args=[])
+        service = Service(log_output=sys.stdout)
         driver = webdriver.Chrome(service=service, options=options)
 
         try:

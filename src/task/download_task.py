@@ -1,15 +1,16 @@
+import logging
+
 from yt_dlp.utils import DownloadError
 
 from ..service.downloader_service import DownloaderService
 from ..model.video import Video
 from ..configuration.celery_app import celery_app
-from ..configuration.logger_config import setup_logging
 
-logger = setup_logging(__name__)
+logger = logging.getLogger(__name__)
 DOWNLOAD_LIMIT=2*3600
 
 @celery_app.task(
-    name="downloader_service.download_videos",
+    name="download_task",
     queue="download_queue",
     soft_time_limit=DOWNLOAD_LIMIT,
     time_limit=DOWNLOAD_LIMIT + 120,

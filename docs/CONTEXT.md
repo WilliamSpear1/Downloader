@@ -159,7 +159,7 @@ Two services:
 
 Shared volumes:
 - `/home/wilabeast/videos` → `/app/videos` (downloaded videos)
-- `/home/wilabeast/logs` → `/app/log/` (logs and download archive)
+- `/home/wilabeast/logs` → `/app/log/` (persistent yt-dlp download archive; application logs go to Docker stdout)
 
 ---
 

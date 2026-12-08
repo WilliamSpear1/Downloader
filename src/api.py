@@ -1,10 +1,14 @@
-from flask import Flask, Response, request, jsonify
+import logging
 
-from .configuration.logger_config import setup_logging
-from .service.route_service import RouteService
+from flask import Flask, Response, request, jsonify
 from flask_cors import CORS
 
-logger = setup_logging(__name__)
+from .configuration.logger_config import configure_logging
+from .service.route_service import RouteService
+
+configure_logging()
+
+logger = logging.getLogger(__name__)
 api = Flask( __name__)
 CORS(api)
 

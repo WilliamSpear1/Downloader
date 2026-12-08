@@ -15,12 +15,18 @@ services:
       - TZ=America/New_York
       - CELERY_BROKER_URL=${CELERY_BROKER_URL}
       - CELERY_RESULT_BACKEND=${CELERY_RESULT_BACKEND}
-      - ENVIRONMENT=${ENVIRONMENT}
+      - ENVIRONMENT=${ENVIRONMENT:-prod}
+      - PYTHONUNBUFFERED=1
     volumes:
       - /home/wilabeast/videos:/app/videos
       - /home/wilabeast/logs:/app/log/
     networks:
       - app-net
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
 
   # Celery Worker Container
   downloader-celery-worker:
@@ -36,11 +42,17 @@ services:
     environment:
       - CELERY_BROKER_URL=${CELERY_BROKER_URL}
       - CELERY_RESULT_BACKEND=${CELERY_RESULT_BACKEND}
-      - ENVIRONMENT=${ENVIRONMENT}
+      - ENVIRONMENT=${ENVIRONMENT:-prod}
+      - PYTHONUNBUFFERED=1
     depends_on:
       - downloader
     networks:
       - app-net
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
 
 networks:
   app-net:

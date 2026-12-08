@@ -4,10 +4,9 @@ from selenium.common import NoSuchElementException
 from selenium.webdriver.chrome.webdriver import WebDriver
 from selenium.webdriver.common.by import By
 
-from ..configuration.logger_config import setup_logging
 from ..model.video import Video
 
-logger = setup_logging(__name__)
+logger = logging.getLogger(__name__)
 
 """
 Extracts video metadata (title and link) from web pages using Selenium.

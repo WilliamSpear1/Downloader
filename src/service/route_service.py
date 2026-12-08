@@ -1,9 +1,8 @@
 import logging
 
-from ..configuration.logger_config import setup_logging
 from ..task.nav_task import nav_task
 
-logger = setup_logging(__name__)
+logger = logging.getLogger(__name__)
 
 """
 Routes incoming download requests to the local Celery download worker.

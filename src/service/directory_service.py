@@ -4,9 +4,7 @@ import re
 from pathlib import Path
 from urllib.parse import urlparse, parse_qs
 
-from ..configuration.logger_config import setup_logging
-
-logger = setup_logging(__name__)
+logger = logging.getLogger(__name__)
 
 """
 Creates and manages download directories based on URL parsing and sanitization.
