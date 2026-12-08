@@ -54,10 +54,7 @@ A client sends a `POST /download` request with JSON body:
 
 ### 2. Routing
 
-`RouteService.route_url()` dispatches the request. Currently it uses `handle_free()`, which directly queues a Celery task (`run_browser.delay()`). Two alternative paths exist:
-
-- **`handle_free`** — Direct local scraping via Celery + Selenium.
-- **`handle_hits`** — Delegates URL processing to an external service (`URL_PROCESSOR`), then polls for results via `MonitorService`.
+`RouteService.route_url()` dispatches the request through `handle_free()`, which queues a single local Celery task (`run_browser.delay()`). There is no external download or monitoring workflow.
 
 ### 3. Celery Task (`run_browser`)
 
@@ -92,6 +89,5 @@ The `page_nav_service.run_browser` Celery task:
 
 `Video.get_videos_title()` reformats video titles by parsing hyphen-separated parts:
 
-- For "hits" URLs: extracts names from the end of the title string.
-- For other URLs: extracts names from the beginning.
+- Extracts names from the URL or title according to the existing `Video` naming rules.
 - Output format: `[Name1, Name2]Title`

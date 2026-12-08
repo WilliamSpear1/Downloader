@@ -86,9 +86,8 @@ Downloader/
 │       ├── __init__.py
 │       ├── directory_service.py  # Directory creation & URL parsing
 │       ├── downloader_service.py # yt-dlp video download logic
-│       ├── monitor_service.py    # Polls external URL processor for task status
 │       ├── page_nav_service.py   # Celery task: orchestrates scrape → download
-│       ├── route_service.py      # Routes requests to free or hits handlers
+│       ├── route_service.py      # Routes requests to the local Celery worker
 │       └── scraper_service.py    # Selenium-based video link scraping
 └── test/
     ├── __init__.py
@@ -118,12 +117,6 @@ The complete download workflow — from API request through scraping to download
 | `CELERY_BROKER_URL`   | Redis broker URL for Celery                  |
 | `CELERY_RESULT_BACKEND` | Redis result backend URL                   |
 | `ENVIRONMENT`         | `dev` or `prod` — selects logging config     |
-| `HITS`                | Identifier for "hits" website type           |
-| `FREE`                | Identifier for "free" website type           |
-| `MANY`                | Identifier for "many" website type           |
-| `URL_PROCESSOR`       | External URL processor service endpoint      |
-| `CHECK_URL`           | External task status check endpoint          |
-| `UPLOAD_URL`          | External upload endpoint                     |
 
 ### yt-dlp Options (`yt_dlp.json`)
 
@@ -194,8 +187,6 @@ Pipeline stages:
 ## Known Quirks & Notes
 
 - `ScraperService` is misspelled as `ScarperService` in the class name (typo in source).
-- The `handle_hits` path (external URL processor) exists but is not the default route — `handle_free` is used.
-- `MonitorService` polls an external service with a 60-second interval and 20 max retries (up to 20 minutes).
 - Directory names are sanitized and uppercased for filesystem safety.
 - The "hits" URL pattern extracts directory names from query parameters (`ps` or `spon`).
 - Chrome options disable QUIC, HTTP/2, and GPU — likely to work around proxy or headless rendering issues.
@@ -246,7 +237,6 @@ def download_video(self, video:Video, opts:Any) -> None:
 
 - **Properties with getters/setters** are used for encapsulated attributes (e.g., `Video.title`, `RouteService.task_id`, `Properties.url`).
 - **`@staticmethod`** decorator is used for methods that don't access instance state (e.g., `ScarperService.scrape_multiple_videos`, `DirectoryService.safe_dir_name`, `RouteService.handle_free`).
-- **Class-level constants** are defined directly on the class (e.g., `MonitorService.MAX_RETRIES = 20`).
 - **Service classes** follow a single-responsibility pattern — each service handles one domain concern.
 
 ### Comments & Documentation
@@ -262,9 +252,9 @@ Every method and test receives a multi-paragraph docstring that answers three qu
 
 - **Source code methods**: A one-sentence purpose statement followed by `Args:` and `Returns:` sections listing each parameter's role and the return value's meaning.
 - **Test methods**: A three-paragraph structure:
-  1. **Purpose** — what the test verifies (e.g., "Test that route_url correctly routes a Hits website URL to handle_hits.").
-  2. **Setup/Inputs** — what is mocked or configured and how (e.g., "Mocks Properties to recognize a Hits URL and handle_hits to return a task ID.").
-  3. **Assertions** — what is verified (e.g., "Asserts the returned task ID matches and both handle_hits and check_task are called.").
+  1. **Purpose** — what the test verifies (e.g., "Test that route_url queues the local Celery task.").
+  2. **Setup/Inputs** — what is mocked or configured and how (e.g., "Mocks run_browser.delay to return a task object.").
+  3. **Assertions** — what is verified (e.g., "Asserts the task ID and delay arguments are correct.").
 - **Test classes**: A one-line class docstring summarizing the scope (e.g., "Tests for RouteService covering URL routing, task ID management, and external service integration.").
 - **`setUp`/`tearDown` methods**: A one-sentence description of what is prepared or cleaned up.
 - **Format**: Triple-quoted strings, no blank lines between paragraphs within the same docstring block.

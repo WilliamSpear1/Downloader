@@ -86,18 +86,7 @@ Copy `env.example` to `.env` and configure the following variables:
 |-----------------------|----------------------------------------------|--------------------------------------|
 | `CELERY_BROKER_URL`   | Redis/RabbitMQ broker connection URL         | `redis://localhost:6379/0`           |
 | `CELERY_RESULT_BACKEND` | Celery result backend URL                  | `redis://localhost:6379/0`           |
-| `CHECK_URL`           | External URL processor task status endpoint  | `http://url_processor:5001/task-status` |
-| `UPLOAD_URL`          | External URL processor upload endpoint       | `http://url_processor:501/upload`    |
-| `URL_PROCESSOR`       | External URL processor fetch endpoint        | `http://url_processor:5001/fetch-urls` |
-| `HITS`                | Comma-separated list of "hits" site domains  | `hits`                               |
-| `FREE`                | Comma-separated list of "free" site domains  | `free`                               |
-| `MANY`                | Comma-separated list of "many" site domains  | `many`                               |
 | `ENVIRONMENT`         | Environment name (`dev` or `prod`)           | `dev`                                |
-
-The site domain lists (`HITS`, `FREE`, `MANY`) determine how incoming URLs are routed:
-- **Hits** sites are sent to an external URL processor for status polling.
-- **Free** sites are processed directly by the Celery worker.
-- **Many** sites are handled by both handlers.
 
 ## Installation
 
@@ -201,9 +190,8 @@ Downloader/
 │   └── service/
 │       ├── directory_service.py  # Directory creation & URL parsing
 │       ├── downloader_service.py # yt-dlp video download logic
-│       ├── monitor_service.py    # Polls external URL processor for task status
 │       ├── page_nav_service.py   # Celery task: orchestrates scrape → download
-│       ├── route_service.py      # Routes requests to free or hits handlers
+│       ├── route_service.py      # Routes requests to the local Celery worker
 │       └── scraper_service.py    # Selenium-based video link scraping
 └── test/                         # Unit tests
     ├── test_directory_handler.py

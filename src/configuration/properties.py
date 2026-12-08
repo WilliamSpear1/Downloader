@@ -1,5 +1,4 @@
 import logging
-import os
 
 from .logger_config import setup_logging
 
@@ -29,38 +28,3 @@ class Properties:
     @website_names.setter
     def website_names(self, value: dict) -> None:
         self._website_names = value
-
-    def get_website_names(self) -> dict:
-        hits = os.environ.get('HITS')
-        free = os.environ.get('FREE')
-        many = os.environ.get('MANY')
-
-        logger.info(f"HITS: {hits}")
-        logger.info(f"FREE: {free}")
-        logger.info(f"MANY: {many}")
-
-        self._website_names = {
-            "hits": hits,
-            "free": free,
-            "many": many
-        }
-
-        return self._website_names
-
-    def get_processor_url(self) -> str|None:
-        url = os.environ.get('URL_PROCESSOR')
-        logger.info(f"URL: {url}")
-        self._url = url
-
-        logger.info(f"URL: {self._url}")
-
-        return self._url
-
-    def get_check_url(self) -> str|None:
-        url = os.environ.get('CHECK_URL')
-        logger.info(f"URL: {url}")
-        self._url = url
-
-        logger.info(f"URL: {self._url}")
-
-        return self._url

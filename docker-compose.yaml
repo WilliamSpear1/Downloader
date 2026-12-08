@@ -15,12 +15,6 @@ services:
       - TZ=America/New_York
       - CELERY_BROKER_URL=${CELERY_BROKER_URL}
       - CELERY_RESULT_BACKEND=${CELERY_RESULT_BACKEND}
-      - HITS=${HITS}
-      - FREE=${FREE}
-      - MANY=${MANY}
-      - URL_PROCESSOR=${URL_PROCESSOR}
-      - CHECK_URL=${CHECK_URL}
-      - UPLOAD_URL=${UPLOAD_URL}
       - ENVIRONMENT=${ENVIRONMENT}
     volumes:
       - /home/wilabeast/videos:/app/videos
