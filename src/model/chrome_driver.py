@@ -1,5 +1,7 @@
 import logging
 
+from selenium.common import WebDriverException
+from urllib3.exceptions import HTTPError as Urllib3HttpError
 from selenium.webdriver.chrome.service import Service
 from selenium.webdriver.chrome.options import Options
 from selenium import webdriver
@@ -34,15 +36,26 @@ class ChromeDriver:
         options.add_argument('--disable-software-rasterizer')  # Disable software rasterizer to prevent GPU-related issues in headless mode
         options.add_argument('--mute-audio')  # Mute audio to prevent potential issues with audio processing in headless mode
 
-        service = Service(log_path="/app/logs/chromedriver.log", service_args=["--verbose"])
+        service = Service(log_path="/app/logs/chromedriver.log", service_args=[])
         driver = webdriver.Chrome(service=service, options=options)
-        driver.get(self.url)
+
+        try:
+            driver.set_page_load_timeout(60)
+            driver.get(self.url)
+        except WebDriverException:
+            driver.quit()
+            raise
+
         return driver
 
     def close_browser(self) -> None:
-        if self.driver:
-            self.driver.quit()
-            logger.info("Downloaded URL: %s", self.url)
-            logger.info("Browser closed successfully.")
-        else:
+        if not self.driver:
             logger.info("No browser instance to close.")
+            return
+
+        try:
+            self.driver.quit()
+        except (WebDriverException, Urllib3HttpError, OSError):
+            logger.exception("driver.quit() failed for %s", self.url)
+        else:
+            logger.info("Browser closed successfully.")

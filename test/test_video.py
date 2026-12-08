@@ -88,3 +88,12 @@ class TestVideo:
         video = Video(title, link)
 
         assert video.title == "KayLovely'sSnack"
+
+    def test_to_dict_and_from_dict_preserve_title(self):
+        video = Video("[Alice]MyVideo", "https://ahcdn.hits.com/", "/videos")
+
+        restored = Video.from_dict(video.to_dict())
+
+        assert restored.title == "[Alice]MyVideo"
+        assert restored.link == video.link
+        assert restored.path == video.path

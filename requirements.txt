@@ -1,14 +1,8 @@
 flask-cors
-requests
 celery
-pydantic
 redis
-pip
-attrs
-PySocks
 selenium
 yt-dlp
 flask
-webdriver-manager
 gunicorn
-pytest
+urllib3

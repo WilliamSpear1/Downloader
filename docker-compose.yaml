@@ -29,7 +29,7 @@ services:
     image: downloader:dev
     user: "1000:1000"
     container_name: celery_worker_downloader
-    command: celery -A src.configuration.celery_app worker -Q downloader_queue -l info --events
+    command: celery -A src.configuration.celery_app worker -Q downloader_queue,nav_queue,download_queue -l info --events
     volumes:
       - /home/wilabeast/videos:/app/videos
       - /home/wilabeast/logs:/app/log/
@@ -39,6 +39,8 @@ services:
       - ENVIRONMENT=${ENVIRONMENT}
     depends_on:
       - downloader
+    networks:
+      - app-net
 
 networks:
   app-net:

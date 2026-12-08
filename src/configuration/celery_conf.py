@@ -9,10 +9,17 @@ class Config:
     accept_content = ['json']
     timezone = 'UTC'
     enable_utc = True
+    include = [
+        'src.task.nav_task',
+        'src.task.download_task',
+    ]
+
     worker_prefetch_multiplier = 1
-    task_acks_late = True
-    broker_transport_options = {
-        'x-message-ttl': 60000, # message expires after 60 seconds
-        'x-max-length': 1000 # max 1000 messages in the queue
-    }
-    include=['src.service.page_nav_service']
+    task_acks_late = True  # keep only if consumer_timeout is raised (below)
+    task_reject_on_worker_lost = False  # don't re-run a download after a worker crash
+    task_track_started = True
+
+    worker_concurrency = 2
+    worker_max_tasks_per_child = 1  # fresh process per task, frees leaked memory
+    worker_max_memory_per_child = 1_500_000  # KiB, recycle if a process bloats
+    worker_cancel_long_running_tasks_on_connection_loss = True

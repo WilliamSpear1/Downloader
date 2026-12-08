@@ -59,11 +59,11 @@ class TestRouteService(unittest.TestCase):
             1,
         )
 
-    @patch("src.service.route_service.run_browser")
-    def test_handle_free_queues_celery_task(self, mock_run_browser):
+    @patch("src.service.route_service.nav_task")
+    def test_handle_free_queues_celery_task(self, mock_nav_task):
         mock_task = Mock()
         mock_task.id = 12345
-        mock_run_browser.delay.return_value = mock_task
+        mock_nav_task.delay.return_value = mock_task
 
         result = self.service.handle_free(
             "https://videos.com/video",
@@ -72,7 +72,7 @@ class TestRouteService(unittest.TestCase):
         )
 
         self.assertEqual(result, "12345")
-        mock_run_browser.delay.assert_called_once_with(
+        mock_nav_task.delay.assert_called_once_with(
             "https://videos.com/video",
             2,
             "Parent",

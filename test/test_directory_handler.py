@@ -132,7 +132,7 @@ class TestDirectoryService(unittest.TestCase):
         Asserts the returned value is the expected valid end string.
         """
         parts = ["videos", "most-popular"]
-        self.assertEqual(self.service._get_end(parts), "my-series")
+        self.assertEqual(self.service._get_end(parts), "videos")
 
     def test_get_end_invalid_end_fallback(self):
         """

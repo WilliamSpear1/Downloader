@@ -14,24 +14,6 @@ Downloads videos using yt-dlp, with support for duration filtering and configura
 """
 class DownloaderService:
     """
-    Download all videos in the given list using yt-dlp.
-
-    Loads configuration options and applies a duration filter to skip
-    videos shorter than 20 minutes.
-
-    Args:
-        videos: A list of Video objects to download.
-    """
-    def download_videos(self, videos: list[Video]) -> None:
-        logger.info(f"The Number of videos set for downloading: {len(videos)}")
-        opts = self.safe_load_opts()
-        opts['match_filter'] = self.skip_short_videos #Filter out videos shorter than 20 minutes
-
-        for video in videos:
-            self.download_video(video, opts)
-        return None
-
-    """
     Download a single video using yt-dlp with the given options.
 
     Sets the output template path and attempts to download the video,
@@ -39,25 +21,16 @@ class DownloaderService:
 
     Args:
         video: The Video object containing the title, link, and path.
-        opts: The yt-dlp configuration options dictionary.
     """
-    def download_video(self, video: Video, opts: Any) -> None:
+    def download_video(self, video: Video) -> None:
+        opts = self.safe_load_opts()
+        opts['match_filter'] = self.skip_short_videos #Filter out videos shorter than 20 minutes
         video_path = f"{video.path}/{video.title}"
 
         opts['outtmpl'] = video_path + ".%(ext)s"
 
         with YoutubeDL(opts) as ydl:
-            try:
-                logger.info(f"Downloading {video.title}")
-                result = ydl.download([video.link])
-
-                if result != 0:
-                    logger.warning(f"Skipping {video.title}: download failed with code {result}")
-            except DownloadError as e:
-                logger.warning(f"Skipping {video.title}: {e}")
-            except Exception as e:
-                logger.error(f"Skipping {video.title}: Crash Report: ({e})")
-            return None
+            ydl.download([video.link])
 
     """
     yt-dlp match_filter callback to skip videos shorter than 20 minutes.
@@ -69,7 +42,8 @@ class DownloaderService:
     Returns:
         A rejection reason string if the video should be skipped, or None to accept it.
     """
-    def skip_short_videos(self, info_dict: dict, *, incomplete: bool) -> str | None:
+    @staticmethod
+    def skip_short_videos(info_dict: dict, *, incomplete: bool) -> str | None:
         duration = info_dict.get("duration")
 
         if incomplete and duration is None:
@@ -90,7 +64,8 @@ class DownloaderService:
     Returns:
         A dictionary of yt-dlp options, or an empty dict on failure.
     """
-    def safe_load_opts(self) -> Any:
+    @staticmethod
+    def safe_load_opts() -> Any:
         try:
             with open("/app/src/configuration/yt_dlp.json", "r") as file:
                 opts = json.load(file)

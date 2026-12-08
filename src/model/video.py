@@ -1,5 +1,6 @@
 import logging
 import re
+from typing import Any
 
 from ..configuration.logger_config import setup_logging
 
@@ -14,12 +15,15 @@ class Video:
             self,
             title: str = "",
             link: str = "",
-            path: str = ""
+            path: str = "",
+            *,
+            normalize: bool = True
     ) -> None:
-        if link and "hit" in link:
-            self._title = self.get_videos_title(video_title=title, title_position=-1)
+        if normalize:
+            position = -1 if "hit" in link else 1
+            self._title = self.get_videos_title(video_title=title, title_position=position)
         else:
-            self._title = self.get_videos_title(video_title=title, title_position=1)
+            self._title = title
         self._link = link
         self._path = path
 
@@ -78,3 +82,15 @@ class Video:
 
     def _clean_title(self, url: str) -> str:
         return re.sub(r"[.,+,]", "", url).strip("_")
+
+    def to_dict(self) -> dict[str, str]:
+        return {"title": self._title, "link": self._link, "path": self._path}
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> "Video":
+        return cls(
+            title=data["title"],
+            link=data["link"],
+            path=data["path"],
+            normalize=False
+        )

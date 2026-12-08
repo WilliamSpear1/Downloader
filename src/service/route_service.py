@@ -1,7 +1,7 @@
 import logging
 
 from ..configuration.logger_config import setup_logging
-from .page_nav_service import run_browser
+from ..task.nav_task import nav_task
 
 logger = setup_logging(__name__)
 
@@ -60,5 +60,5 @@ class RouteService:
     """
     @staticmethod
     def handle_free(url: str, parent_directory: str, number_of_pages: int = 0) -> str:
-        task = run_browser.delay(url, number_of_pages, parent_directory)
+        task = nav_task.delay(url, number_of_pages, parent_directory)
         return str(task.id)
