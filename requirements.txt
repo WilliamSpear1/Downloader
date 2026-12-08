@@ -6,3 +6,4 @@ yt-dlp
 flask
 gunicorn
 urllib3
+kombu
